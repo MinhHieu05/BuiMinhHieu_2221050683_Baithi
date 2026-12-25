@@ -1,0 +1,113 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Tổng quan";
+}
+
+@if (Model.IsAdmin)
+{
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">HUMG · QUẢN TRỊ</p>
+            <h1>Tổng quan hệ thống</h1>
+            <p class="muted">Số liệu được tổng hợp từ cơ sở dữ liệu.</p>
+        </div>
+    </section>
+    <div class="stats-grid">
+        <article class="panel stat-card"><span>Sinh viên</span><strong>@Model.StudentCount</strong></article>
+        <article class="panel stat-card"><span>Khoa</span><strong>@Model.DepartmentCount</strong></article>
+        <article class="panel stat-card"><span>Ngành học</span><strong>@Model.MajorCount</strong></article>
+        <article class="panel stat-card"><span>Đạt chuẩn</span><strong>@Model.PassedCount</strong></article>
+        <article class="panel stat-card"><span>Chưa đạt / chưa cấu hình</span><strong>@Model.NotPassedCount</strong></article>
+    </div>
+    <section class="panel dashboard-links">
+        <h2>Quản lý</h2>
+        <a asp-controller="Students" asp-action="Index">Sinh viên</a>
+        <a asp-controller="Catalogs" asp-action="Index" asp-route-kind="departments">Khoa</a>
+        <a asp-controller="Catalogs" asp-action="Index" asp-route-kind="majors">Ngành học</a>
+        <a asp-controller="Catalogs" asp-action="Index" asp-route-kind="training-systems">Hệ đào tạo</a>
+        <a asp-controller="Catalogs" asp-action="Index" asp-route-kind="languages">Ngoại ngữ</a>
+        <a asp-controller="Catalogs" asp-action="Index" asp-route-kind="certificate-types">Loại chứng chỉ</a>
+        <a asp-controller="LanguageStandards" asp-action="Index">Chuẩn đầu ra</a>
+        <a asp-controller="LanguageResults" asp-action="Index">Kết quả ngoại ngữ</a>
+    </section>
+}
+else if (Model.Student is null)
+{
+    <section class="panel form-panel">
+        <h1>Chưa liên kết hồ sơ sinh viên</h1>
+        <p class="muted">Vui lòng liên hệ quản trị viên để liên kết tài khoản với hồ sơ của bạn.</p>
+    </section>
+}
+else
+{
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">HỒ SƠ CỦA TÔI</p>
+            <h1>Xin chào, @Model.Student.FullName</h1>
+            <p class="muted">@Model.Student.StudentCode · @Model.Student.MajorEntity?.Name</p>
+        </div>
+        @if (Model.MeetsStandard is bool meets)
+        {
+            <span class="status-badge @(meets ? "status-pass" : "status-fail")">@(meets ? "Đạt chuẩn đầu ra" : "Chưa đạt chuẩn đầu ra")</span>
+        }
+        else
+        {
+            <span class="status-badge">Chưa có chuẩn được cấu hình</span>
+        }
+    </section>
+    <section class="panel form-panel">
+        <h2>Thông tin cá nhân</h2>
+        <dl class="detail-grid">
+            <dt>Mã sinh viên</dt><dd>@Model.Student.StudentCode</dd>
+            <dt>Khoa / Ngành</dt><dd>@Model.Student.MajorEntity?.Department?.Name / @Model.Student.MajorEntity?.Name</dd>
+            <dt>Hệ đào tạo</dt><dd>@Model.Student.TrainingSystem?.Name</dd>
+            <dt>Email</dt><dd>@(Model.Student.Email ?? "Chưa cập nhật")</dd>
+        </dl>
+    </section>
+    <section class="panel form-panel dashboard-section">
+        <h2>Chuẩn ngoại ngữ và kết quả</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Ngoại ngữ</th><th>Điều kiện</th><th>Kết quả mới nhất</th><th>Trạng thái</th></tr></thead>
+                <tbody>
+                    @foreach (var standard in Model.Standards)
+                    {
+                        var result = Model.Results.FirstOrDefault(item =>
+                            item.LanguageId == standard.LanguageId && item.IsVerified &&
+                            (!standard.MinimumScore.HasValue || (item.Score.HasValue && item.Score.Value >= standard.MinimumScore.Value)) &&
+                            (!standard.RequiredLevelRank.HasValue || (item.AchievedLevelRank.HasValue && item.AchievedLevelRank.Value >= standard.RequiredLevelRank.Value)) &&
+                            (!item.ExpiresAt.HasValue || item.ExpiresAt.Value >= DateTime.UtcNow.Date));
+                        <tr>
+                            <td>@standard.Language?.Name</td>
+                            <td>@(standard.MinimumScore.HasValue ? $"Điểm ≥ {standard.MinimumScore}" : "") @(standard.RequiredLevelRank.HasValue ? $"Cấp độ ≥ {standard.RequiredLevelRank}" : "")</td>
+                            <td>@(result is null ? "Chưa có kết quả đạt" : $"{result.ExamDate:dd/MM/yyyy} · {result.Score?.ToString() ?? $"Cấp {result.AchievedLevelRank}"}")</td>
+                            <td><span class="status-badge @(result is null ? "status-fail" : "status-pass")">@(result is null ? "Chưa đạt" : "Đạt")</span></td>
+                        </tr>
+                    }
+                    @if (Model.Standards.Count == 0)
+                    {
+                        <tr><td colspan="4" class="empty-state">Chưa có chuẩn ngoại ngữ áp dụng cho ngành và hệ đào tạo của bạn.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <section class="panel form-panel dashboard-section">
+        <h2>Lịch sử kết quả / chứng chỉ</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Ngoại ngữ</th><th>Chứng chỉ</th><th>Ngày thi</th><th>Điểm / Cấp độ</th><th>Xác minh</th></tr></thead>
+                <tbody>
+                    @foreach (var result in Model.Results)
+                    {
+                        <tr><td>@result.Language?.Name</td><td>@result.CertificateType?.Name (@result.ReferenceNumber)</td><td>@result.ExamDate.ToString("dd/MM/yyyy")</td><td>@(result.Score?.ToString() ?? "—") / @(result.AchievedLevelRank?.ToString() ?? "—")</td><td>@(result.IsVerified ? "Đã xác minh" : "Chờ xác minh")</td></tr>
+                    }
+                    @if (Model.Results.Count == 0)
+                    {
+                        <tr><td colspan="5" class="empty-state">Chưa có kết quả ngoại ngữ.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}

@@ -1,0 +1,81 @@
+@model PagedResult<CatalogListRow>
+@{
+    ViewData["Title"] = ViewBag.Title;
+    var kind = (string)ViewBag.Kind;
+}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">DANH MỤC ĐÀO TẠO</p>
+        <h1>Quản lý @ViewBag.Title</h1>
+        <p class="muted">Các danh mục được giữ lại dưới trạng thái ngừng hoạt động nếu đã được sử dụng.</p>
+    </div>
+    <a class="button button-primary" asp-action="Create" asp-route-kind="@kind">+ Thêm @ViewBag.Title</a>
+</section>
+@if (TempData["SuccessMessage"] is string success)
+{
+    <div class="alert-success" role="status">@success</div>
+}
+<nav class="catalog-tabs">
+    <a class="@(kind == "departments" ? "selected" : "")" asp-action="Index" asp-route-kind="departments">Khoa</a>
+    <a class="@(kind == "majors" ? "selected" : "")" asp-action="Index" asp-route-kind="majors">Ngành học</a>
+    <a class="@(kind == "training-systems" ? "selected" : "")" asp-action="Index" asp-route-kind="training-systems">Hệ đào tạo</a>
+    <a class="@(kind == "languages" ? "selected" : "")" asp-action="Index" asp-route-kind="languages">Ngoại ngữ</a>
+    <a class="@(kind == "certificate-types" ? "selected" : "")" asp-action="Index" asp-route-kind="certificate-types">Loại chứng chỉ</a>
+</nav>
+<section class="panel">
+    <form asp-action="Index" method="get" class="search-form">
+        <input type="hidden" name="kind" value="@kind" />
+        <label class="sr-only" for="search">Tìm danh mục</label>
+        <input id="search" name="search" value="@ViewBag.Search" placeholder="Tìm theo mã, tên hoặc khoa..." />
+        <input type="hidden" name="pageSize" value="@Model.PageSize" />
+        <button class="button button-secondary" type="submit">Tìm kiếm</button>
+    </form>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Mã</th><th>Tên</th>@if (kind == "majors") { <th>Khoa</th> }<th>Trạng thái</th><th class="actions-heading">Thao tác</th></tr></thead>
+            <tbody>
+                @if (Model.Items.Count == 0)
+                {
+                    <tr><td class="empty-state" colspan="@(kind == "majors" ? 5 : 4)">Chưa có danh mục nào. Hãy tạo mới hoặc thay đổi điều kiện tìm kiếm.</td></tr>
+                }
+                @foreach (var entry in Model.Items)
+                {
+                    <tr>
+                        <td><span class="student-code">@entry.Code</span></td>
+                        <td class="student-name">@entry.Name</td>
+                        @if (kind == "majors") { <td>@entry.DepartmentName</td> }
+                        <td><span class="status-badge @(entry.IsActive ? "status-pass" : "status-fail")">@(entry.IsActive ? "Hoạt động" : "Ngừng hoạt động")</span></td>
+                        <td class="actions">
+                            <a asp-action="Edit" asp-route-kind="@kind" asp-route-id="@entry.Id">Sửa</a>
+                            @if (entry.IsActive)
+                            {
+                                <a class="danger-link" asp-action="Delete" asp-route-kind="@kind" asp-route-id="@entry.Id">Ngừng</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="table-footer">
+        <span>Hiển thị @Model.FirstItem–@Model.LastItem trên tổng @Model.TotalCount</span>
+        <form method="get" asp-action="Index" class="page-size-form">
+            <input type="hidden" name="kind" value="@kind" />
+            <input type="hidden" name="search" value="@ViewBag.Search" />
+            <label for="pageSize">Mỗi trang</label>
+            <select id="pageSize" name="pageSize" onchange="this.form.submit()">
+                @foreach (var size in new[] { 5, 10, 20, 50 }) { <option value="@size" selected="@(size == Model.PageSize)">@size</option> }
+            </select>
+        </form>
+    </div>
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="pagination" aria-label="Phân trang">
+            @for (var index = 1; index <= Model.TotalPages; index++)
+            {
+                <a class="@(index == Model.Page ? "current" : "")" asp-action="Index" asp-route-kind="@kind"
+                   asp-route-search="@ViewBag.Search" asp-route-page="@index" asp-route-pageSize="@Model.PageSize">@index</a>
+            }
+        </nav>
+    }
+</section>

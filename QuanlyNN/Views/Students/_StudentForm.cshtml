@@ -1,0 +1,80 @@
+@model StudentFormViewModel
+<div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+<div class="form-grid">
+    <div class="form-field">
+        <label asp-for="EnrollmentYear"></label>
+        <input asp-for="EnrollmentYear" type="number" min="2000" max="2099" />
+        <span asp-validation-for="EnrollmentYear" class="field-error"></span>
+    </div>
+    <div class="form-field">
+        <label asp-for="DepartmentId"></label>
+        <select asp-for="DepartmentId" asp-items="ViewBag.Departments" id="departmentSelect">
+            <option value="">-- Chọn khoa --</option>
+        </select>
+        <span asp-validation-for="DepartmentId" class="field-error"></span>
+    </div>
+    <div class="form-field">
+        <label asp-for="MajorId"></label>
+        <select asp-for="MajorId" asp-items="ViewBag.Majors" id="majorSelect">
+            <option value="">-- Chọn ngành --</option>
+        </select>
+        <span asp-validation-for="MajorId" class="field-error"></span>
+    </div>
+    <div class="form-field">
+        <label asp-for="TrainingSystemId"></label>
+        <select asp-for="TrainingSystemId" asp-items="ViewBag.TrainingSystems">
+            <option value="">-- Chọn hệ đào tạo --</option>
+        </select>
+        <span asp-validation-for="TrainingSystemId" class="field-error"></span>
+    </div>
+    <div class="form-field">
+        <label asp-for="FullName"></label>
+        <input asp-for="FullName" autocomplete="name" />
+        <span asp-validation-for="FullName" class="field-error"></span>
+    </div>
+    <div class="form-field">
+        <label asp-for="DateOfBirth"></label>
+        <input asp-for="DateOfBirth" />
+        <span asp-validation-for="DateOfBirth" class="field-error"></span>
+    </div>
+    <div class="form-field">
+        <label asp-for="Gender"></label>
+        <select asp-for="Gender">
+            <option value="">-- Chọn giới tính --</option>
+            <option value="Nam">Nam</option>
+            <option value="Nữ">Nữ</option>
+            <option value="Khác">Khác</option>
+        </select>
+        <span asp-validation-for="Gender" class="field-error"></span>
+    </div>
+    <div class="form-field">
+        <label asp-for="ClassName"></label>
+        <input asp-for="ClassName" />
+        <span asp-validation-for="ClassName" class="field-error"></span>
+    </div>
+    <div class="form-field">
+        <label asp-for="Email"></label>
+        <input asp-for="Email" autocomplete="email" />
+        <span asp-validation-for="Email" class="field-error"></span>
+    </div>
+    <div class="form-field">
+        <label asp-for="Phone"></label>
+        <input asp-for="Phone" autocomplete="tel" />
+        <span asp-validation-for="Phone" class="field-error"></span>
+    </div>
+</div>
+<div class="code-note">Mã sinh viên được cấp tự động khi lưu theo năm nhập học, mã hệ, mã ngành và bộ đếm duy nhất.</div>
+<div class="form-actions">
+    <button class="button button-primary" type="submit">Lưu thông tin</button>
+    <a class="button button-quiet" asp-action="Index">Hủy</a>
+</div>
+<script>
+    document.getElementById("departmentSelect")?.addEventListener("change", async event => {
+        const majorSelect = document.getElementById("majorSelect");
+        majorSelect.replaceChildren(new Option("-- Chọn ngành --", ""));
+        if (!event.target.value) return;
+        const response = await fetch(`/Students/MajorsByDepartment?departmentId=${encodeURIComponent(event.target.value)}`);
+        if (!response.ok) throw new Error("Không tải được danh sách ngành.");
+        for (const major of await response.json()) majorSelect.add(new Option(major.name, major.id));
+    });
+</script>

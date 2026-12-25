@@ -1,0 +1,16 @@
+@model CreateAccountViewModel
+@{
+    ViewData["Title"] = "Tạo tài khoản";
+}
+<section class="page-heading"><div><p class="eyebrow">QUẢN TRỊ HỆ THỐNG</p><h1>Tạo tài khoản</h1><p class="muted">Mật khẩu được Identity băm và lưu; không lưu mật khẩu rõ.</p></div></section>
+<section class="panel form-panel">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <div class="form-grid">
+            <div class="form-field"><label asp-for="Email"></label><input asp-for="Email" autocomplete="email" /><span asp-validation-for="Email" class="field-error"></span></div>
+            <div class="form-field"><label asp-for="Password"></label><input asp-for="Password" autocomplete="new-password" /><span asp-validation-for="Password" class="field-error"></span><small>Mật khẩu phải có ít nhất 12 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.</small></div>
+            <div class="form-field"><label asp-for="StudentId"></label><select asp-for="StudentId" asp-items="ViewBag.Students"><option value="">-- Tài khoản quản trị / chưa liên kết --</option></select><span asp-validation-for="StudentId" class="field-error"></span></div>
+        </div>
+        <div class="form-actions"><button class="button button-primary" type="submit">Tạo tài khoản</button><a class="button button-quiet" asp-action="Index">Hủy</a></div>
+    </form>
+</section>

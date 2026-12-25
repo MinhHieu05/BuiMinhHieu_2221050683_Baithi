@@ -1,0 +1,20 @@
+@model CatalogEntryViewModel
+@{
+    var title = Model.Kind switch
+    {
+        "departments" => "khoa",
+        "majors" => "ngành học",
+        "training-systems" => "hệ đào tạo",
+        "languages" => "ngoại ngữ",
+        _ => "loại chứng chỉ"
+    };
+    ViewData["Title"] = "Ngừng hoạt động";
+}
+<section class="page-heading"><div><p class="eyebrow">DANH MỤC ĐÀO TẠO</p><h1>Ngừng hoạt động @title</h1></div></section>
+<section class="panel delete-panel">
+    <div class="delete-warning"><strong>@Model.Code · @Model.Name</strong><span>Bản ghi được giữ nguyên để bảo toàn dữ liệu lịch sử và khóa ngoại.</span></div>
+    <form asp-action="Delete" asp-route-kind="@Model.Kind" asp-route-id="@Model.Id" method="post" class="form-actions">
+        <button class="button button-danger" type="submit">Ngừng hoạt động</button>
+        <a class="button button-quiet" asp-action="Index" asp-route-kind="@Model.Kind">Hủy</a>
+    </form>
+</section>

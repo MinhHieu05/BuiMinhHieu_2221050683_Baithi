@@ -1,0 +1,21 @@
+@model UserRoleViewModel
+@{
+    ViewData["Title"] = "Phân quyền tài khoản";
+}
+<section class="page-heading"><div><p class="eyebrow">QUẢN TRỊ HỆ THỐNG</p><h1>Phân quyền</h1><p class="muted">@Model.Email</p></div></section>
+<section class="panel form-panel">
+    <form asp-action="Roles" method="post">
+        <input asp-for="UserId" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <div class="role-options">
+            @foreach (var role in Model.AvailableRoles)
+            {
+                <label class="checkbox-field">
+                    <input type="checkbox" name="SelectedRoles" value="@role" checked="@Model.SelectedRoles.Contains(role, StringComparer.OrdinalIgnoreCase)" />
+                    @role
+                </label>
+            }
+        </div>
+        <div class="form-actions"><button class="button button-primary" type="submit">Lưu quyền</button><a class="button button-quiet" asp-action="Index">Hủy</a></div>
+    </form>
+</section>

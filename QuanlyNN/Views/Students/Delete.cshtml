@@ -1,0 +1,27 @@
+@model Student
+@{
+    ViewData["Title"] = "Xóa sinh viên";
+}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">HỒ SƠ SINH VIÊN</p>
+        <h1>Xóa sinh viên</h1>
+        <p class="muted">Xác nhận trước khi xóa hồ sơ khỏi hệ thống.</p>
+    </div>
+</section>
+<section class="panel delete-panel">
+    <div class="delete-warning">
+        <strong>Bạn có chắc muốn xóa sinh viên này?</strong>
+        <span>Thao tác này không thể hoàn tác.</span>
+    </div>
+    <dl class="detail-grid">
+        <dt>Mã sinh viên</dt><dd>@Model.StudentCode</dd>
+        <dt>Họ và tên</dt><dd>@Model.FullName</dd>
+        <dt>Lớp / Ngành</dt><dd>@(Model.ClassName ?? "—") / @(Model.MajorEntity?.Name ?? "—")</dd>
+    </dl>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="form-actions">
+        <button class="button button-danger" type="submit">Xóa sinh viên</button>
+        <a class="button button-quiet" asp-action="Index">Hủy</a>
+    </form>
+</section>

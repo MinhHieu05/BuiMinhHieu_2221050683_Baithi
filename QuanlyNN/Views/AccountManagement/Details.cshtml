@@ -1,0 +1,15 @@
+@model AccountDetailsViewModel
+@{
+    ViewData["Title"] = "Chi tiết tài khoản";
+}
+<section class="page-heading"><div><p class="eyebrow">QUẢN TRỊ HỆ THỐNG</p><h1>Chi tiết tài khoản</h1></div></section>
+<section class="panel detail-panel">
+    <dl class="detail-grid">
+        <dt>Email</dt><dd>@Model.Email</dd>
+        <dt>Hồ sơ sinh viên</dt><dd>@(Model.StudentCode is null ? "Không liên kết" : $"{Model.StudentCode} · {Model.StudentName}")</dd>
+        <dt>Lớp</dt><dd>@(Model.StudentClass ?? "—")</dd>
+        <dt>Role</dt><dd>@(Model.Roles.Count == 0 ? "Chưa gán role" : string.Join(", ", Model.Roles))</dd>
+        <dt>Trạng thái</dt><dd>@(Model.LockoutEnd > DateTimeOffset.UtcNow ? "Đã khóa" : "Hoạt động")</dd>
+    </dl>
+    <div class="form-actions"><a class="button button-primary" asp-action="Roles" asp-route-id="@Model.Id">Phân quyền</a><a class="button button-quiet" asp-action="Index">Quay lại</a></div>
+</section>

@@ -1,0 +1,18 @@
+@model StudentFormViewModel
+@{
+    ViewData["Title"] = "Cập nhật sinh viên";
+}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">HỒ SƠ SINH VIÊN</p>
+        <h1>Cập nhật thông tin</h1>
+        <p class="muted">Chỉnh sửa hồ sơ của @Model.FullName.</p>
+    </div>
+</section>
+<section class="panel form-panel">
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+        <input type="hidden" asp-for="Id" />
+        <partial name="_StudentForm" model="Model" />
+    </form>
+</section>

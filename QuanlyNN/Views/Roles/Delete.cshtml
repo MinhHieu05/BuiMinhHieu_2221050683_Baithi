@@ -1,0 +1,9 @@
+@model RoleFormViewModel
+@{
+    ViewData["Title"] = "Xóa role";
+}
+<section class="page-heading"><div><p class="eyebrow">QUẢN TRỊ HỆ THỐNG</p><h1>Xóa role</h1></div></section>
+<section class="panel delete-panel">
+    <div class="delete-warning"><strong>@Model.Name</strong><span>Chỉ có thể xóa role chưa được gán cho tài khoản.</span></div>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="form-actions"><button class="button button-danger" type="submit">Xóa role</button><a class="button button-quiet" asp-action="Index">Hủy</a></form>
+</section>

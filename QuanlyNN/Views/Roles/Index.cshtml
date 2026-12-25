@@ -1,0 +1,44 @@
+@model PagedResult<RoleRowViewModel>
+@{
+    ViewData["Title"] = "Quản lý role";
+}
+<section class="page-heading">
+    <div><p class="eyebrow">QUẢN TRỊ HỆ THỐNG</p><h1>Role</h1><p class="muted">Các role Admin và User là role hệ thống, không thể đổi tên hoặc xóa.</p></div>
+    <a class="button button-primary" asp-action="Create">+ Thêm role</a>
+</section>
+@if (TempData["SuccessMessage"] is string success) { <div class="alert-success" role="status">@success</div> }
+@if (TempData["ErrorMessage"] is string error) { <div class="alert-error" role="alert">@error</div> }
+<section class="panel">
+    <form asp-action="Index" method="get" class="search-form">
+        <input name="search" value="@ViewBag.Search" placeholder="Tìm tên role..." aria-label="Tìm role" />
+        <input type="hidden" name="pageSize" value="@Model.PageSize" />
+        <button class="button button-secondary" type="submit">Tìm kiếm</button>
+    </form>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Tên role</th><th>Số tài khoản</th><th class="actions-heading">Thao tác</th></tr></thead>
+            <tbody>
+                @foreach (var role in Model.Items)
+                {
+                    <tr>
+                        <td class="student-name">@role.Name @(role.IsSystemRole ? "· Hệ thống" : "")</td>
+                        <td>@role.UserCount</td>
+                        <td class="actions">
+                            @if (!role.IsSystemRole)
+                            {
+                                <a asp-action="Edit" asp-route-id="@role.Id">Sửa</a>
+                                <a class="danger-link" asp-action="Delete" asp-route-id="@role.Id">Xóa</a>
+                            }
+                            else { <span>Được bảo vệ</span> }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Items.Count == 0) { <tr><td colspan="3" class="empty-state">Không có role phù hợp.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+    <div class="table-footer"><span>Hiển thị @Model.FirstItem–@Model.LastItem trên tổng @Model.TotalCount role</span>
+        <form method="get" asp-action="Index" class="page-size-form"><input type="hidden" name="search" value="@ViewBag.Search" /><label for="pageSize">Mỗi trang</label><select id="pageSize" name="pageSize" onchange="this.form.submit()">@foreach (var size in new[] { 5, 10, 20, 50 }) { <option value="@size" selected="@(size == Model.PageSize)">@size</option> }</select></form>
+    </div>
+    @if (Model.TotalPages > 1) { <nav class="pagination" aria-label="Phân trang">@for (var i = 1; i <= Model.TotalPages; i++) { <a class="@(i == Model.Page ? "current" : "")" asp-action="Index" asp-route-page="@i" asp-route-pageSize="@Model.PageSize" asp-route-search="@ViewBag.Search">@i</a> }</nav> }
+</section>

@@ -1,0 +1,60 @@
+@model PagedResult<AccountRowViewModel>
+@{
+    ViewData["Title"] = "Quản lý tài khoản";
+}
+<section class="page-heading">
+    <div><p class="eyebrow">QUẢN TRỊ HỆ THỐNG</p><h1>Tài khoản</h1><p class="muted">Tìm, liên kết hồ sơ và quản lý trạng thái đăng nhập.</p></div>
+    <a class="button button-primary" asp-action="Create">+ Tạo tài khoản</a>
+</section>
+@if (TempData["SuccessMessage"] is string success) { <div class="alert-success" role="status">@success</div> }
+@if (TempData["ErrorMessage"] is string error) { <div class="alert-error" role="alert">@error</div> }
+<section class="panel">
+    <form asp-action="Index" method="get" class="search-form">
+        <input name="search" value="@ViewBag.Search" placeholder="Email, mã sinh viên hoặc họ tên..." aria-label="Tìm tài khoản" />
+        <input type="hidden" name="pageSize" value="@Model.PageSize" />
+        <button class="button button-secondary" type="submit">Tìm kiếm</button>
+    </form>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Email</th><th>Sinh viên liên kết</th><th>Trạng thái</th><th class="actions-heading">Thao tác</th></tr></thead>
+            <tbody>
+                @if (Model.Items.Count == 0) { <tr><td colspan="4" class="empty-state">Không tìm thấy tài khoản.</td></tr> }
+                @foreach (var account in Model.Items)
+                {
+                    <tr>
+                        <td class="student-name">@account.Email</td>
+                        <td>@(account.StudentCode is null ? "—" : $"{account.StudentCode} · {account.StudentName}")</td>
+                        <td><span class="status-badge @(account.Locked ? "status-fail" : "status-pass")">@(account.Locked ? "Đã khóa" : "Hoạt động")</span></td>
+                        <td class="actions">
+                            <a asp-action="Details" asp-route-id="@account.Id">Chi tiết</a>
+                            <a asp-action="Roles" asp-route-id="@account.Id">Phân quyền</a>
+                            <form asp-action="ToggleLockout" asp-route-id="@account.Id" method="post" class="inline-form">
+                                <button class="link-button" type="submit">@(account.Locked ? "Mở khóa" : "Khóa")</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="table-footer">
+        <span>Hiển thị @Model.FirstItem–@Model.LastItem trên tổng @Model.TotalCount tài khoản</span>
+        <form method="get" asp-action="Index" class="page-size-form">
+            <input type="hidden" name="search" value="@ViewBag.Search" />
+            <label for="pageSize">Mỗi trang</label>
+            <select id="pageSize" name="pageSize" onchange="this.form.submit()">
+                @foreach (var size in new[] { 5, 10, 20, 50 }) { <option value="@size" selected="@(size == Model.PageSize)">@size</option> }
+            </select>
+        </form>
+    </div>
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="pagination" aria-label="Phân trang">
+            @for (var index = 1; index <= Model.TotalPages; index++)
+            {
+                <a class="@(index == Model.Page ? "current" : "")" asp-action="Index" asp-route-page="@index"
+                   asp-route-pageSize="@Model.PageSize" asp-route-search="@ViewBag.Search">@index</a>
+            }
+        </nav>
+    }
+</section>

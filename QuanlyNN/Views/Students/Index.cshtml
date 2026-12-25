@@ -1,0 +1,103 @@
+@model PagedResult<Student>
+@{
+    ViewData["Title"] = "Quản lý sinh viên";
+}
+
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">QUẢN LÝ ĐÀO TẠO</p>
+        <h1>Danh sách sinh viên</h1>
+        <p class="muted">Tra cứu và quản lý hồ sơ sinh viên.</p>
+    </div>
+    <a class="button button-primary" asp-action="Create">+ Thêm sinh viên</a>
+</section>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert-success" role="status">@successMessage</div>
+}
+
+<section class="panel">
+    <form asp-action="Index" method="get" class="search-form">
+        <label class="sr-only" for="search">Tìm kiếm sinh viên</label>
+        <input id="search" name="search" value="@ViewBag.Search" placeholder="Mã, họ tên, email, lớp, ngành hoặc khoa..." />
+        <select name="departmentId" asp-items="ViewBag.Departments" aria-label="Lọc theo khoa">
+            <option value="">Tất cả khoa</option>
+        </select>
+        <input type="hidden" name="pageSize" value="@Model.PageSize" />
+        <button class="button button-secondary" type="submit">Tìm kiếm</button>
+        @if (ViewBag.Search is string search && !string.IsNullOrWhiteSpace(search) || ViewBag.DepartmentId is int)
+        {
+            <a class="button button-quiet" asp-action="Index">Xóa lọc</a>
+        }
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Mã sinh viên</th>
+                    <th>Họ và tên</th>
+                    <th>Khoa / Ngành</th>
+                    <th>Hệ đào tạo</th>
+                    <th>Email</th>
+                    <th class="actions-heading">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Items.Count > 0)
+                {
+                    @foreach (var student in Model.Items)
+                    {
+                        <tr>
+                            <td><span class="student-code">@student.StudentCode</span></td>
+                            <td class="student-name">@student.FullName<small class="table-secondary">@(student.ClassName ?? "Chưa có lớp")</small></td>
+                            <td>@student.MajorEntity?.Department?.Name<small class="table-secondary">@student.MajorEntity?.Name</small></td>
+                            <td>@student.TrainingSystem?.Name</td>
+                            <td>@(student.Email ?? "—")</td>
+                            <td class="actions">
+                                <a asp-action="Details" asp-route-id="@student.Id">Xem</a>
+                                <a asp-action="Edit" asp-route-id="@student.Id">Sửa</a>
+                                <a class="danger-link" asp-action="Delete" asp-route-id="@student.Id">Xóa</a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <strong>Chưa có sinh viên phù hợp</strong>
+                            <span>Thêm sinh viên hoặc điều chỉnh điều kiện tìm kiếm.</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="table-footer">
+        <span>Hiển thị @Model.FirstItem–@Model.LastItem trên tổng @Model.TotalCount sinh viên</span>
+        <form method="get" asp-action="Index" class="page-size-form">
+            <input type="hidden" name="search" value="@ViewBag.Search" />
+            <input type="hidden" name="departmentId" value="@ViewBag.DepartmentId" />
+            <label for="pageSize">Mỗi trang</label>
+            <select id="pageSize" name="pageSize" onchange="this.form.submit()">
+                @foreach (var size in new[] { 5, 10, 20, 50 })
+                {
+                    <option value="@size" selected="@(size == Model.PageSize)">@size</option>
+                }
+            </select>
+        </form>
+    </div>
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="pagination" aria-label="Phân trang">
+            @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+            {
+                <a class="@(pageNumber == Model.Page ? "current" : "")"
+                   asp-action="Index" asp-route-page="@pageNumber" asp-route-pageSize="@Model.PageSize"
+                   asp-route-search="@ViewBag.Search" asp-route-departmentId="@ViewBag.DepartmentId">@pageNumber</a>
+            }
+        </nav>
+    }
+</section>
