@@ -1,0 +1,6 @@
+@model LanguageStandard
+@{
+    ViewData["Title"] = "Thêm chuẩn đầu ra";
+}
+<section class="page-heading"><div><p class="eyebrow">CHUẨN NGOẠI NGỮ</p><h1>Thêm chuẩn đầu ra</h1><p class="muted">Điền ít nhất một ngưỡng điểm hoặc cấp độ để hệ thống đánh giá.</p></div></section>
+<section class="panel form-panel"><form asp-action="Save" method="post"><partial name="_Form" model="Model" /></form></section>

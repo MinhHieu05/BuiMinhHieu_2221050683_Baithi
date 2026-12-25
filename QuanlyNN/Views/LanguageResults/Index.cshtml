@@ -1,0 +1,18 @@
+@model PagedResult<LanguageResult>
+@{
+    ViewData["Title"] = "Kết quả ngoại ngữ";
+}
+<section class="page-heading"><div><p class="eyebrow">KẾT QUẢ NGOẠI NGỮ</p><h1>Kết quả thi / chứng chỉ</h1><p class="muted">Chỉ kết quả đã xác minh mới dùng để xét chuẩn đầu ra.</p></div><a class="button button-primary" asp-action="Create" asp-route-studentId="@ViewBag.StudentId">+ Thêm kết quả</a></section>
+@if (TempData["SuccessMessage"] is string success) { <div class="alert-success" role="status">@success</div> }
+<section class="panel">
+    <form asp-action="Index" method="get" class="search-form"><input name="search" value="@ViewBag.Search" placeholder="Mã SV, họ tên, ngoại ngữ hoặc số chứng chỉ..." aria-label="Tìm kết quả" /><input type="hidden" name="studentId" value="@ViewBag.StudentId" /><input type="hidden" name="pageSize" value="@Model.PageSize" /><button class="button button-secondary" type="submit">Tìm kiếm</button></form>
+    <div class="table-wrap"><table><thead><tr><th>Sinh viên</th><th>Ngoại ngữ</th><th>Chứng chỉ</th><th>Ngày thi</th><th>Điểm / Cấp</th><th>Trạng thái</th><th class="actions-heading">Thao tác</th></tr></thead><tbody>
+        @foreach (var result in Model.Items)
+        {
+            <tr><td>@result.Student?.StudentCode<small class="table-secondary">@result.Student?.FullName</small></td><td>@result.Language?.Name</td><td>@result.CertificateType?.Name<small class="table-secondary">@result.ReferenceNumber</small></td><td>@result.ExamDate.ToString("dd/MM/yyyy")</td><td>@(result.Score?.ToString() ?? "—") / @(result.AchievedLevelRank?.ToString() ?? "—")</td><td><span class="status-badge @(result.IsVerified ? "status-pass" : "status-fail")">@(result.IsVerified ? "Đã xác minh" : "Chờ xác minh")</span></td><td class="actions"><a asp-action="Edit" asp-route-id="@result.Id">Sửa</a><a class="danger-link" asp-action="Delete" asp-route-id="@result.Id">Xóa</a></td></tr>
+        }
+        @if (Model.Items.Count == 0) { <tr><td colspan="7" class="empty-state">Chưa có kết quả ngoại ngữ.</td></tr> }
+    </tbody></table></div>
+    <div class="table-footer"><span>Hiển thị @Model.FirstItem–@Model.LastItem trên tổng @Model.TotalCount</span><form method="get" asp-action="Index" class="page-size-form"><input type="hidden" name="search" value="@ViewBag.Search" /><input type="hidden" name="studentId" value="@ViewBag.StudentId" /><label for="pageSize">Mỗi trang</label><select id="pageSize" name="pageSize" onchange="this.form.submit()">@foreach (var size in new[] { 5, 10, 20, 50 }) { <option value="@size" selected="@(size == Model.PageSize)">@size</option> }</select></form></div>
+    @if (Model.TotalPages > 1) { <nav class="pagination" aria-label="Phân trang">@for (var i = 1; i <= Model.TotalPages; i++) { <a class="@(i == Model.Page ? "current" : "")" asp-action="Index" asp-route-page="@i" asp-route-pageSize="@Model.PageSize" asp-route-search="@ViewBag.Search" asp-route-studentId="@ViewBag.StudentId">@i</a> }</nav> }
+</section>

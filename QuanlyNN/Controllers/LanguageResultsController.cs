@@ -63,6 +63,10 @@ public class LanguageResultsController(SchoolContext context) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Save(LanguageResult input, CancellationToken cancellationToken)
     {
+        if (input.ExamDate == default)
+        {
+            ModelState.AddModelError(nameof(input.ExamDate), "Vui lòng nhập ngày thi hoặc ngày cấp.");
+        }
         if (!await context.Students.AnyAsync(item => item.Id == input.StudentId, cancellationToken))
         {
             ModelState.AddModelError(nameof(input.StudentId), "Sinh viên không tồn tại.");

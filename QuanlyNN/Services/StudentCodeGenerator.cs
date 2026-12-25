@@ -1,4 +1,6 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using QuanlyNN.Data;
 
 namespace QuanlyNN.Services;
@@ -39,20 +41,52 @@ public class StudentCodeGenerator(SchoolContext context)
             throw new InvalidOperationException("Mã ngành và mã hệ đào tạo phải gồm đúng 2 chữ số để cấp mã sinh viên.");
         }
 
-        var sequence = await context.Database.SqlQuery<int>($"""
-            INSERT INTO "StudentCodeCounters" ("EnrollmentYear", "TrainingSystemId", "MajorId", "LastSequence")
-            VALUES ({enrollmentYear}, {trainingSystemId}, {majorId}, 1)
-            ON CONFLICT ("EnrollmentYear", "TrainingSystemId", "MajorId")
-            DO UPDATE SET "LastSequence" = "StudentCodeCounters"."LastSequence" + 1
-            WHERE "StudentCodeCounters"."LastSequence" < 9999
-            RETURNING "LastSequence" AS "Value"
-            """).SingleOrDefaultAsync(cancellationToken);
-
-        if (sequence is < 1 or > 9999)
+        var connection = context.Database.GetDbConnection();
+        var shouldCloseConnection = connection.State != ConnectionState.Open;
+        if (shouldCloseConnection)
         {
-            throw new InvalidOperationException("Đã hết dãy số sinh viên 4 chữ số cho tổ hợp năm, hệ đào tạo và ngành học này.");
+            await connection.OpenAsync(cancellationToken);
         }
 
+        int sequence;
+        try
+        {
+            await using var command = connection.CreateCommand();
+            command.Transaction = context.Database.CurrentTransaction?.GetDbTransaction();
+            command.CommandText = """
+                    INSERT INTO "StudentCodeCounters" ("EnrollmentYear", "TrainingSystemId", "MajorId", "LastSequence")
+                    VALUES (@year, @trainingSystemId, @majorId, 1)
+                    ON CONFLICT ("EnrollmentYear", "TrainingSystemId", "MajorId")
+                    DO UPDATE SET "LastSequence" = "StudentCodeCounters"."LastSequence" + 1
+                    WHERE "StudentCodeCounters"."LastSequence" < 9999
+                    RETURNING "LastSequence"
+                    """;
+            AddParameter(command, "@year", enrollmentYear);
+            AddParameter(command, "@trainingSystemId", trainingSystemId);
+            AddParameter(command, "@majorId", majorId);
+
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken))
+            {
+                throw new InvalidOperationException("Đã hết dãy số sinh viên 4 chữ số cho tổ hợp năm, hệ đào tạo và ngành học này.");
+            }
+            sequence = reader.GetInt32(0);
+        }
+        finally
+        {
+            if (shouldCloseConnection)
+            {
+                await connection.CloseAsync();
+            }
+        }
         return $"{enrollmentYear % 100:00}{codes.TrainingCode}{codes.MajorCode}{sequence:0000}";
+    }
+
+    private static void AddParameter(System.Data.Common.DbCommand command, string name, int value)
+    {
+        var parameter = command.CreateParameter();
+        parameter.ParameterName = name;
+        parameter.Value = value;
+        command.Parameters.Add(parameter);
     }
 }

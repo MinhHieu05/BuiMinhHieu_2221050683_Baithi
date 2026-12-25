@@ -1,0 +1,13 @@
+@model LanguageStandard
+<div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+<div class="form-grid">
+    <div class="form-field"><label asp-for="MajorId">Ngành học</label><select asp-for="MajorId" asp-items="ViewBag.Majors"><option value="">-- Chọn ngành --</option></select><span asp-validation-for="MajorId" class="field-error"></span></div>
+    <div class="form-field"><label asp-for="TrainingSystemId">Hệ đào tạo</label><select asp-for="TrainingSystemId" asp-items="ViewBag.TrainingSystems"><option value="">-- Chọn hệ --</option></select><span asp-validation-for="TrainingSystemId" class="field-error"></span></div>
+    <div class="form-field"><label asp-for="LanguageId">Ngoại ngữ</label><select asp-for="LanguageId" asp-items="ViewBag.Languages"><option value="">-- Chọn ngoại ngữ --</option></select><span asp-validation-for="LanguageId" class="field-error"></span></div>
+    <div class="form-field"><label asp-for="Name"></label><input asp-for="Name" /><span asp-validation-for="Name" class="field-error"></span></div>
+    <div class="form-field"><label asp-for="MinimumScore"></label><input asp-for="MinimumScore" step="0.01" /><span asp-validation-for="MinimumScore" class="field-error"></span></div>
+    <div class="form-field"><label asp-for="RequiredLevelRank"></label><input asp-for="RequiredLevelRank" type="number" min="1" max="10" /><span asp-validation-for="RequiredLevelRank" class="field-error"></span></div>
+    <div class="form-field"><label asp-for="ValidityMonths"></label><input asp-for="ValidityMonths" type="number" min="1" max="240" /><span asp-validation-for="ValidityMonths" class="field-error"></span></div>
+    <div class="form-field checkbox-field"><input asp-for="IsActive" /><label asp-for="IsActive"></label></div>
+</div>
+<div class="form-actions"><button class="button button-primary" type="submit">Lưu chuẩn</button><a class="button button-quiet" asp-action="Index">Hủy</a></div>

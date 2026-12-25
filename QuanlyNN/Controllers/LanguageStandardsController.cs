@@ -55,6 +55,10 @@ public class LanguageStandardsController(SchoolContext context) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Save(LanguageStandard standard, CancellationToken cancellationToken)
     {
+        if (!standard.MinimumScore.HasValue && !standard.RequiredLevelRank.HasValue)
+        {
+            ModelState.AddModelError(string.Empty, "Cần cấu hình ít nhất một ngưỡng điểm hoặc cấp độ.");
+        }
         var referencesExist = await context.Majors.AnyAsync(item => item.Id == standard.MajorId && item.IsActive, cancellationToken) &&
                               await context.TrainingSystems.AnyAsync(item => item.Id == standard.TrainingSystemId && item.IsActive, cancellationToken) &&
                               await context.Languages.AnyAsync(item => item.Id == standard.LanguageId && item.IsActive, cancellationToken);

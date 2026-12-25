@@ -12,6 +12,7 @@ public class SchoolContext(DbContextOptions<SchoolContext> options)
     public DbSet<TrainingSystem> TrainingSystems => Set<TrainingSystem>();
     public DbSet<Student> Students => Set<Student>();
     public DbSet<StudentCodeCounter> StudentCodeCounters => Set<StudentCodeCounter>();
+    public DbSet<StudentImportDraft> StudentImportDrafts => Set<StudentImportDraft>();
     public DbSet<Language> Languages => Set<Language>();
     public DbSet<CertificateType> CertificateTypes => Set<CertificateType>();
     public DbSet<LanguageStandard> LanguageStandards => Set<LanguageStandard>();
@@ -29,6 +30,22 @@ public class SchoolContext(DbContextOptions<SchoolContext> options)
         modelBuilder.Entity<StudentCodeCounter>()
             .HasIndex(item => new { item.EnrollmentYear, item.TrainingSystemId, item.MajorId })
             .IsUnique();
+        modelBuilder.Entity<StudentCodeCounter>()
+            .HasOne(item => item.TrainingSystem)
+            .WithMany()
+            .HasForeignKey(item => item.TrainingSystemId)
+            .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<StudentCodeCounter>()
+            .HasOne(item => item.Major)
+            .WithMany()
+            .HasForeignKey(item => item.MajorId)
+            .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<StudentImportDraft>().HasIndex(item => item.ExpiresAt);
+        modelBuilder.Entity<StudentImportDraft>()
+            .HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(item => item.CreatedByUserId)
+            .OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<Language>().HasIndex(item => item.Code).IsUnique();
         modelBuilder.Entity<CertificateType>().HasIndex(item => item.Code).IsUnique();
         modelBuilder.Entity<LanguageStandard>()

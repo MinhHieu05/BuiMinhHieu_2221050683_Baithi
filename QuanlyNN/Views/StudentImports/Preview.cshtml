@@ -1,0 +1,41 @@
+@model StudentImportPreviewViewModel
+@{
+    ViewData["Title"] = "Xem trước nhập sinh viên";
+    var validCount = Model.Rows.Count(row => row.IsValid);
+    var invalidCount = Model.Rows.Count - validCount;
+}
+<section class="page-heading"><div><p class="eyebrow">NHẬP DỮ LIỆU</p><h1>Xem trước dữ liệu</h1><p class="muted">Hợp lệ: @validCount · Có lỗi: @invalidCount · Tổng: @Model.Rows.Count</p></div></section>
+@if (TempData["ErrorMessage"] is string error) { <div class="alert-error" role="alert">@error</div> }
+<section class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Dòng</th><th>Năm / Khoa / Ngành / Hệ</th><th>Sinh viên</th><th>Ngày sinh / Lớp</th><th>Kiểm tra</th></tr></thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    <tr>
+                        <td>@row.RowNumber</td>
+                        <td>@row.EnrollmentYear · @row.DepartmentCode / @row.MajorCode / @row.TrainingSystemCode</td>
+                        <td>@row.FullName<small class="table-secondary">@row.Email</small></td>
+                        <td>@(row.DateOfBirth?.ToString("dd/MM/yyyy") ?? "—")<small class="table-secondary">@row.ClassName</small></td>
+                        <td>
+                            <span class="status-badge @(row.IsValid ? "status-pass" : "status-fail")">@(row.IsValid ? "Hợp lệ" : "Lỗi")</span>
+                            @if (!row.IsValid) { <small class="import-errors">@string.Join(" ", row.Errors)</small> }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="form-actions import-actions">
+        <a class="button button-quiet" asp-action="Errors" asp-route-id="@Model.DraftId">Tải danh sách dòng lỗi</a>
+        @if (validCount > 0)
+        {
+            <form asp-action="Confirm" method="post">
+                <input type="hidden" name="id" value="@Model.DraftId" />
+                <button class="button button-primary" type="submit">Xác nhận nhập @validCount dòng hợp lệ</button>
+            </form>
+        }
+        <a class="button button-quiet" asp-controller="Students" asp-action="Index">Quay lại</a>
+    </div>
+</section>

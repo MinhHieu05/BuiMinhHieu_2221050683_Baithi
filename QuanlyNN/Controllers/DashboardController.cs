@@ -32,6 +32,8 @@ public class DashboardController(SchoolContext context, UserManager<ApplicationU
                          (result.Score.HasValue && result.Score.Value >= standard.MinimumScore.Value)) &&
                         (!standard.RequiredLevelRank.HasValue ||
                          (result.AchievedLevelRank.HasValue && result.AchievedLevelRank.Value >= standard.RequiredLevelRank.Value)) &&
+                        (!standard.ValidityMonths.HasValue ||
+                         result.ExamDate.AddMonths(standard.ValidityMonths.Value) >= DateTime.UtcNow.Date) &&
                         (!result.ExpiresAt.HasValue || result.ExpiresAt.Value >= DateTime.UtcNow.Date))));
 
             var viewModel = new DashboardViewModel
@@ -93,5 +95,7 @@ public class DashboardController(SchoolContext context, UserManager<ApplicationU
          (result.Score.HasValue && result.Score.Value >= standard.MinimumScore.Value)) &&
         (!standard.RequiredLevelRank.HasValue ||
          (result.AchievedLevelRank.HasValue && result.AchievedLevelRank.Value >= standard.RequiredLevelRank.Value)) &&
+        (!standard.ValidityMonths.HasValue ||
+         result.ExamDate.AddMonths(standard.ValidityMonths.Value) >= DateTime.UtcNow.Date) &&
         (!result.ExpiresAt.HasValue || result.ExpiresAt.Value >= DateTime.UtcNow.Date);
 }

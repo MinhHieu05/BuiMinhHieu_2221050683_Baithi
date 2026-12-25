@@ -1,0 +1,15 @@
+@model LanguageResult
+<div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+<div class="form-grid">
+    <div class="form-field"><label asp-for="StudentId">Sinh viên</label><select asp-for="StudentId" asp-items="ViewBag.Students"><option value="">-- Chọn mã sinh viên --</option></select><span asp-validation-for="StudentId" class="field-error"></span></div>
+    <div class="form-field"><label asp-for="LanguageId">Ngoại ngữ</label><select asp-for="LanguageId" asp-items="ViewBag.Languages"><option value="">-- Chọn ngoại ngữ --</option></select><span asp-validation-for="LanguageId" class="field-error"></span></div>
+    <div class="form-field"><label asp-for="CertificateTypeId">Loại chứng chỉ (nếu có)</label><select asp-for="CertificateTypeId" asp-items="ViewBag.CertificateTypes"><option value="">-- Không có / bài thi nội bộ --</option></select><span asp-validation-for="CertificateTypeId" class="field-error"></span></div>
+    <div class="form-field"><label asp-for="ReferenceNumber"></label><input asp-for="ReferenceNumber" /><span asp-validation-for="ReferenceNumber" class="field-error"></span></div>
+    <div class="form-field"><label asp-for="ExamDate"></label><input asp-for="ExamDate" /><span asp-validation-for="ExamDate" class="field-error"></span></div>
+    <div class="form-field"><label asp-for="ExpiresAt"></label><input asp-for="ExpiresAt" /><span asp-validation-for="ExpiresAt" class="field-error"></span></div>
+    <div class="form-field"><label asp-for="Score"></label><input asp-for="Score" step="0.01" /><span asp-validation-for="Score" class="field-error"></span></div>
+    <div class="form-field"><label asp-for="AchievedLevelRank"></label><input asp-for="AchievedLevelRank" type="number" min="1" max="10" /><span asp-validation-for="AchievedLevelRank" class="field-error"></span></div>
+    <div class="form-field"><label asp-for="Notes"></label><input asp-for="Notes" /><span asp-validation-for="Notes" class="field-error"></span></div>
+    <div class="form-field checkbox-field"><input asp-for="IsVerified" /><label asp-for="IsVerified"></label></div>
+</div>
+<div class="form-actions"><button class="button button-primary" type="submit">Lưu kết quả</button><a class="button button-quiet" asp-action="Index">Hủy</a></div>

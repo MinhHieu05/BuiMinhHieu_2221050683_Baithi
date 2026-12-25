@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Nhập sinh viên từ Excel";
+}
+<section class="page-heading"><div><p class="eyebrow">NHẬP DỮ LIỆU</p><h1>Nhập sinh viên từ Excel</h1><p class="muted">Tải mẫu, điền mã danh mục và xem trước lỗi trước khi lưu.</p></div><a class="button button-secondary" asp-action="Template">Tải file mẫu .xlsx</a></section>
+<section class="panel form-panel">
+    <ol class="import-steps">
+        <li>Dùng đúng tên cột và sheet <strong>SinhVien</strong> trong tệp mẫu.</li>
+        <li>Mã khoa, ngành và hệ đào tạo phải tồn tại, đang hoạt động; ngành phải thuộc khoa.</li>
+        <li>Hệ thống kiểm tra từng dòng và chỉ cấp mã sinh viên khi xác nhận nhập.</li>
+    </ol>
+    <form asp-action="Preview" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+        <div class="form-field"><label for="file">Tệp Excel (.xlsx, tối đa 5 MB)</label><input id="file" name="file" type="file" accept=".xlsx" required /></div>
+        <div class="form-actions"><button class="button button-primary" type="submit">Đọc và xem trước</button></div>
+    </form>
+</section>

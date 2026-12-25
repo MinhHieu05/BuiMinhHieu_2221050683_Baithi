@@ -9,7 +9,7 @@
         <h1>Danh sách sinh viên</h1>
         <p class="muted">Tra cứu và quản lý hồ sơ sinh viên.</p>
     </div>
-    <a class="button button-primary" asp-action="Create">+ Thêm sinh viên</a>
+    <div class="heading-actions"><a class="button button-secondary" asp-controller="StudentImports" asp-action="Index">Nhập Excel</a><a class="button button-primary" asp-action="Create">+ Thêm sinh viên</a></div>
 </section>
 
 @if (TempData["SuccessMessage"] is string successMessage)

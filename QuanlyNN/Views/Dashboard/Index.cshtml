@@ -76,6 +76,7 @@ else
                             item.LanguageId == standard.LanguageId && item.IsVerified &&
                             (!standard.MinimumScore.HasValue || (item.Score.HasValue && item.Score.Value >= standard.MinimumScore.Value)) &&
                             (!standard.RequiredLevelRank.HasValue || (item.AchievedLevelRank.HasValue && item.AchievedLevelRank.Value >= standard.RequiredLevelRank.Value)) &&
+                            (!standard.ValidityMonths.HasValue || item.ExamDate.AddMonths(standard.ValidityMonths.Value) >= DateTime.UtcNow.Date) &&
                             (!item.ExpiresAt.HasValue || item.ExpiresAt.Value >= DateTime.UtcNow.Date));
                         <tr>
                             <td>@standard.Language?.Name</td>

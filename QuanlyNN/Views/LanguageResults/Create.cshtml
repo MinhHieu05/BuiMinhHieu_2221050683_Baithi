@@ -1,0 +1,6 @@
+@model LanguageResult
+@{
+    ViewData["Title"] = "Thêm kết quả ngoại ngữ";
+}
+<section class="page-heading"><div><p class="eyebrow">KẾT QUẢ NGOẠI NGỮ</p><h1>Thêm kết quả</h1></div></section>
+<section class="panel form-panel"><form asp-action="Save" method="post"><partial name="_Form" model="Model" /></form></section>

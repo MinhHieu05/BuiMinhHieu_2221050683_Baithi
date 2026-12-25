@@ -4,8 +4,6 @@ using QuanlyNN.Data;
 using QuanlyNN.Models;
 using QuanlyNN.Services;
 
-SQLitePCL.raw.SetProvider(new SQLitePCL.SQLite3Provider_sqlite3());
-
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
@@ -59,3 +57,5 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.Run();
+
+public partial class Program { }

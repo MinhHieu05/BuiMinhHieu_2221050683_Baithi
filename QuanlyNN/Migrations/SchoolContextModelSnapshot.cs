@@ -500,10 +500,40 @@ namespace QuanlyNN.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("MajorId");
+
+                    b.HasIndex("TrainingSystemId");
+
                     b.HasIndex("EnrollmentYear", "TrainingSystemId", "MajorId")
                         .IsUnique();
 
                     b.ToTable("StudentCodeCounters");
+                });
+
+            modelBuilder.Entity("QuanlyNN.Models.StudentImportDraft", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CreatedByUserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PayloadJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("ExpiresAt");
+
+                    b.ToTable("StudentImportDrafts");
                 });
 
             modelBuilder.Entity("QuanlyNN.Models.TrainingSystem", b =>
@@ -674,6 +704,34 @@ namespace QuanlyNN.Migrations
                     b.Navigation("MajorEntity");
 
                     b.Navigation("TrainingSystem");
+                });
+
+            modelBuilder.Entity("QuanlyNN.Models.StudentCodeCounter", b =>
+                {
+                    b.HasOne("QuanlyNN.Models.Major", "Major")
+                        .WithMany()
+                        .HasForeignKey("MajorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("QuanlyNN.Models.TrainingSystem", "TrainingSystem")
+                        .WithMany()
+                        .HasForeignKey("TrainingSystemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Major");
+
+                    b.Navigation("TrainingSystem");
+                });
+
+            modelBuilder.Entity("QuanlyNN.Models.StudentImportDraft", b =>
+                {
+                    b.HasOne("QuanlyNN.Models.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("QuanlyNN.Models.CertificateType", b =>

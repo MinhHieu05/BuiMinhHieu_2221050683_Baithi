@@ -1,0 +1,6 @@
+@model LanguageResult
+@{
+    ViewData["Title"] = "Xóa kết quả ngoại ngữ";
+}
+<section class="page-heading"><div><p class="eyebrow">KẾT QUẢ NGOẠI NGỮ</p><h1>Xóa kết quả</h1></div></section>
+<section class="panel delete-panel"><div class="delete-warning"><strong>@Model.Student?.StudentCode · @Model.Language?.Name · @Model.ExamDate.ToString("dd/MM/yyyy")</strong><span>Bạn có chắc muốn xóa kết quả này?</span></div><form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="form-actions"><button class="button button-danger" type="submit">Xóa kết quả</button><a class="button button-quiet" asp-action="Index">Hủy</a></form></section>

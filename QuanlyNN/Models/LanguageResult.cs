@@ -18,7 +18,6 @@ public class LanguageResult
     [Display(Name = "Số chứng chỉ / mã lần thi")]
     public string? ReferenceNumber { get; set; }
 
-    [DataType(DataType.Date)]
     [Display(Name = "Ngày thi / cấp")]
     [Required, DataType(DataType.Date)]
     public DateTime ExamDate { get; set; }

@@ -1,0 +1,9 @@
+@model LanguageStandard
+@{
+    ViewData["Title"] = "Ngừng áp dụng chuẩn";
+}
+<section class="page-heading"><div><p class="eyebrow">CHUẨN NGOẠI NGỮ</p><h1>Ngừng áp dụng chuẩn</h1></div></section>
+<section class="panel delete-panel">
+    <div class="delete-warning"><strong>@Model.Major?.Name · @Model.TrainingSystem?.Name · @Model.Language?.Name</strong><span>Chuẩn sẽ được giữ để đối chiếu lịch sử và không còn dùng để đánh giá.</span></div>
+    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="form-actions"><button class="button button-danger" type="submit">Ngừng áp dụng</button><a class="button button-quiet" asp-action="Index">Hủy</a></form>
+</section>

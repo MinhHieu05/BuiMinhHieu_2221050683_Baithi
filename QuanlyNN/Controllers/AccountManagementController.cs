@@ -123,7 +123,7 @@ public class AccountManagementController(
             StudentCode = user.Student?.StudentCode,
             StudentName = user.Student?.FullName,
             StudentClass = user.Student?.ClassName,
-            Roles = await userManager.GetRolesAsync(user),
+            Roles = (await userManager.GetRolesAsync(user)).ToList(),
             LockoutEnd = user.LockoutEnd
         });
     }
